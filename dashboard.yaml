@@ -1,0 +1,8 @@
+title: Szczoteczka
+views:
+  - title: Oclean
+    path: oclean
+    icon: mdi:toothbrush-electric
+    type: panel
+    cards:
+      - type: custom:oclean-studio

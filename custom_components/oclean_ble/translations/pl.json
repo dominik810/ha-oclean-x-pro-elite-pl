@@ -1,0 +1,310 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Szczoteczka Oclean (integracja nieoficjalna)",
+        "description": "Skonfiguruj szczoteczkę Oclean. Jeśli Bluetooth jest włączony, pobliskie urządzenia pojawią się na liście."
+      },
+      "pick_device": {
+        "title": "Wybór urządzenia Oclean",
+        "description": "Wybierz szczoteczkę, którą chcesz dodać.",
+        "data": {
+          "mac_address": "Urządzenie",
+          "poll_interval": "Odstęp między odczytami (sekundy)"
+        }
+      },
+      "manual": {
+        "title": "Konfiguracja ręczna",
+        "description": "Nie znaleziono urządzeń Oclean w pobliżu. Wpisz adres MAC szczoteczki. Znajdziesz go w ustawieniach urządzenia w aplikacji Oclean.",
+        "data": {
+          "mac_address": "Adres MAC (np. AA:BB:CC:DD:EE:FF)",
+          "device_name": "Nazwa urządzenia",
+          "poll_interval": "Odstęp między odczytami (sekundy)"
+        },
+        "data_description": {
+          "mac_address": "Adres MAC Bluetooth szczoteczki.",
+          "poll_interval": "Domyślnie odczyt odbywa się co 300 sekund (5 minut). Minimalny odstęp to 60 sekund. Wpisz 0, aby wyłączyć automatyczne odczyty."
+        }
+      },
+      "confirm": {
+        "title": "Potwierdzenie urządzenia Oclean",
+        "description": "Wykryto urządzenie **{name}** ({mac}). Potwierdź, aby je dodać.",
+        "data": {
+          "poll_interval": "Odstęp między odczytami (sekundy)"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Wpisz adres MAC w formacie AA:BB:CC:DD:EE:FF.",
+      "cannot_connect": "Nie udało się połączyć ze szczoteczką. Sprawdź, czy jest naładowana i znajduje się w zasięgu Bluetooth."
+    },
+    "abort": {
+      "already_configured": "To urządzenie Oclean jest już skonfigurowane.",
+      "no_devices_found": "Nie znaleziono urządzeń Oclean."
+    }
+  },
+  "entity": {
+    "button": {
+      "reset_brush_head": {
+        "name": "Zarejestruj wymianę końcówki"
+      },
+      "sync_time": {
+        "name": "Synchronizuj czas"
+      },
+      "poll_now": {
+        "name": "Pobierz dane teraz"
+      }
+    },
+    "select": {
+      "brush_scheme": {
+        "name": "Program ustawiony przez HA",
+        "state": {
+          "Standard Clean": "Czyszczenie standardowe",
+          "Medium-Strong Clean": "Czyszczenie średnio intensywne",
+          "Strong Clean": "Czyszczenie intensywne",
+          "Post-Wash Sensitive": "Delikatne czyszczenie",
+          "Daily Whitening": "Codzienne wybielanie",
+          "Medium Whitening": "Umiarkowane wybielanie",
+          "Super Whitening": "Intensywne wybielanie",
+          "Sensitive Clean": "Czyszczenie zębów wrażliwych",
+          "Gentle SPA": "Delikatny masaż",
+          "Standard SPA": "Standardowy masaż",
+          "Deep SPA": "Intensywny masaż",
+          "After Sweets": "Po słodyczach",
+          "Post-Meal Fresh": "Odświeżenie po posiłku",
+          "Gum Massage": "Masaż dziąseł",
+          "Gum Care Clean": "Pielęgnacja dziąseł",
+          "Beginner Whitening": "Łagodne wybielanie",
+          "Braces Clean": "Czyszczenie przy aparacie",
+          "Quick Clean": "Szybkie czyszczenie",
+          "Travel": "Program podróżny"
+        }
+      }
+    },
+    "switch": {
+      "area_remind": {
+        "name": "Przypomnienie o zmianie strefy"
+      },
+      "over_pressure": {
+        "name": "Ostrzeżenie o zbyt mocnym nacisku"
+      }
+    },
+    "number": {
+      "brush_head_max_days": {
+        "name": "Okres użytkowania końcówki"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Poziom baterii"
+      },
+      "last_brush_score": {
+        "name": "Ocena szczotkowania"
+      },
+      "last_brush_coverage": {
+        "name": "Pokrycie stref"
+      },
+      "last_brush_duration": {
+        "name": "Czas szczotkowania"
+      },
+      "last_brush_pressure": {
+        "name": "Średni nacisk"
+      },
+      "last_brush_time": {
+        "name": "Ostatnie uruchomienie"
+      },
+      "brush_head_usage": {
+        "name": "Liczba szczotkowań tą końcówką"
+      },
+      "brush_head_days": {
+        "name": "Dni od wymiany końcówki"
+      },
+      "brush_mode": {
+        "name": "Tryb szczotkowania"
+      },
+      "model_id": {
+        "name": "Model"
+      },
+      "hw_revision": {
+        "name": "Wersja sprzętu"
+      },
+      "sw_version": {
+        "name": "Wersja oprogramowania"
+      },
+      "last_poll": {
+        "name": "Ostatni odbiór danych"
+      },
+      "cleaned_zones": {
+        "name": "Liczba szczotkowanych stref"
+      },
+      "last_scheme": {
+        "name": "Ostatnio użyty program",
+        "state": {
+          "Standard Clean": "Czyszczenie standardowe",
+          "Medium-Strong Clean": "Czyszczenie średnio intensywne",
+          "Strong Clean": "Czyszczenie intensywne",
+          "Post-Wash Sensitive": "Delikatne czyszczenie",
+          "Daily Whitening": "Codzienne wybielanie",
+          "Medium Whitening": "Umiarkowane wybielanie",
+          "Super Whitening": "Intensywne wybielanie",
+          "Sensitive Clean": "Czyszczenie zębów wrażliwych",
+          "Gentle SPA": "Delikatny masaż",
+          "Standard SPA": "Standardowy masaż",
+          "Deep SPA": "Intensywny masaż",
+          "After Sweets": "Po słodyczach",
+          "Post-Meal Fresh": "Odświeżenie po posiłku",
+          "Gum Massage": "Masaż dziąseł",
+          "Gum Care Clean": "Pielęgnacja dziąseł",
+          "Beginner Whitening": "Łagodne wybielanie",
+          "Braces Clean": "Czyszczenie przy aparacie",
+          "Quick Clean": "Szybkie czyszczenie",
+          "Travel": "Program podróżny"
+        }
+      },
+      "mac_address": {
+        "name": "Adres MAC"
+      },
+      "rssi": {
+        "name": "Siła sygnału Bluetooth"
+      },
+      "duration_ratio": {
+        "name": "Dzienny cel 4 minut"
+      },
+      "last_brush_gesture_code": {
+        "name": "Kod ruchu szczoteczki"
+      },
+      "last_brush_pressure_ratio": {
+        "name": "Profil nacisku"
+      },
+      "last_brush_pressure_code": {
+        "name": "Kod nacisku"
+      },
+      "last_brush_power_array": {
+        "name": "Rozkład mocy szczotkowania"
+      },
+      "zone_upper_left_out": {
+        "name": "Górne lewe zęby od zewnątrz"
+      },
+      "zone_upper_left_in": {
+        "name": "Górne lewe zęby od wewnątrz"
+      },
+      "zone_lower_left_out": {
+        "name": "Dolne lewe zęby od zewnątrz"
+      },
+      "zone_lower_left_in": {
+        "name": "Dolne lewe zęby od wewnątrz"
+      },
+      "zone_upper_right_out": {
+        "name": "Górne prawe zęby od zewnątrz"
+      },
+      "zone_upper_right_in": {
+        "name": "Górne prawe zęby od wewnątrz"
+      },
+      "zone_lower_right_out": {
+        "name": "Dolne prawe zęby od zewnątrz"
+      },
+      "zone_lower_right_in": {
+        "name": "Dolne prawe zęby od wewnątrz"
+      },
+      "daily_washes": {
+        "name": "Mycia dzisiaj"
+      },
+      "completion": {
+        "name": "Wykonanie ostatniego programu"
+      },
+      "head_remaining": {
+        "name": "Dni do wymiany końcówki"
+      },
+      "sync_result": {
+        "name": "Wynik synchronizacji",
+        "state": {
+          "waiting": "Oczekuje na próbę",
+          "received": "Odebrano dane",
+          "empty": "Połączenie bez danych",
+          "failed": "Odczyt nieudany"
+        }
+      }
+    }
+  },
+  "services": {
+    "poll": {
+      "name": "Pobierz dane ze szczoteczki",
+      "description": "Rozpoczyna odczyt przez Bluetooth.",
+      "fields": {
+        "entry_id": {"name": "Identyfikator wpisu integracji", "description": "Pozostaw puste, aby odczytać wszystkie skonfigurowane szczoteczki."}
+      }
+    },
+    "save_custom_program": {
+      "name": "Zapisz własny program",
+      "description": "Zapisuje program w Home Assistant. Aby wysłać go do szczoteczki, wybierz jego nazwę na liście programów.",
+      "fields": {
+        "name": {"name": "Nazwa programu", "description": "Nazwa widoczna na liście programów szczoteczki."},
+        "steps": {"name": "Etapy szczotkowania", "description": "Podaj od 1 do 8 etapów. W każdym ustaw poziom pracy (gear, 1–41) i czas w sekundach (duration, 1–255)."},
+        "pnum": {"name": "Numer programu", "description": "Pozostaw puste, aby przydzielić numer od 230 do 255. Aby edytować program, podaj jego dotychczasowy numer."}
+      }
+    },
+    "set_custom_scheme": {
+      "name": "Wyślij program do szczoteczki",
+      "description": "Zapisuje etapy bezpośrednio w wybranej szczoteczce przez Bluetooth.",
+      "fields": {
+        "entry_id": {"name": "Identyfikator wpisu integracji", "description": "Wpis urządzenia Oclean w Home Assistant."},
+        "pnum": {"name": "Numer programu", "description": "Numer od 0 do 255. Wskazanie numeru programu fabrycznego może zastąpić jego etapy w urządzeniu."},
+        "steps": {"name": "Etapy szczotkowania", "description": "Lista od 1 do 8 etapów z polami gear (1–41) i duration (1–255 sekund)."}
+      }
+    },
+    "delete_custom_program": {
+      "name": "Usuń własny program",
+      "description": "Usuwa zapisany program z biblioteki Home Assistanta.",
+      "fields": {
+        "pnum": {"name": "Numer programu", "description": "Numer własnego programu od 120 do 255."}
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia szczoteczki Oclean",
+        "data": {
+          "poll_interval": "Odstęp między odczytami (sekundy)",
+          "post_brush_cooldown": "Przerwa w odczytach po szczotkowaniu (godziny)",
+          "window_count": "Liczba przedziałów czasowych odczytu",
+          "min_session_seconds": "Minimalny czas mycia (sekundy)"
+        },
+        "data_description": {
+          "poll_interval": "Minimalny odstęp między odczytami przez Bluetooth to 60 sekund. Wpisz 0, aby odczytywać dane tylko ręcznie.",
+          "post_brush_cooldown": "Tyle godzin szczoteczka ma czekać na kolejny odczyt po wykryciu nowego szczotkowania. Wpisz 0, aby pominąć przerwę.",
+          "window_count": "Możesz ograniczyć odczyty do wybranych godzin, np. rano i wieczorem. Wpisz 0, aby zezwolić na odczyty o każdej porze.",
+          "min_session_seconds": "Krótsze zmierzone uruchomienia są widoczne jako próby. Domyślnie 30 sekund."
+        }
+      },
+      "window_1": {
+        "title": "Pierwszy przedział odczytu",
+        "description": "Wybierz godziny, w których mają odbywać się odczyty.",
+        "data": {
+          "window_start": "Od",
+          "window_end": "Do"
+        }
+      },
+      "window_2": {
+        "title": "Drugi przedział odczytu",
+        "description": "Wybierz godziny, w których mają odbywać się odczyty.",
+        "data": {
+          "window_start": "Od",
+          "window_end": "Do"
+        }
+      },
+      "window_3": {
+        "title": "Trzeci przedział odczytu",
+        "description": "Wybierz godziny, w których mają odbywać się odczyty.",
+        "data": {
+          "window_start": "Od",
+          "window_end": "Do"
+        }
+      }
+    },
+    "error": {
+      "window_incomplete": "Podaj godzinę rozpoczęcia i zakończenia.",
+      "invalid_poll_interval": "Wpisz 0 dla odczytu ręcznego lub co najmniej 60 dla odczytu automatycznego."
+    }
+  }
+}

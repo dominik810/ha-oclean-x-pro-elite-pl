@@ -1,0 +1,59 @@
+blueprint:
+  name: Oclean – przypomnienie o wymianie końcówki
+  description: Sprawdza termin codziennie o wybranej godzinie i wysyła jedno przypomnienie dla danej końcówki.
+  domain: automation
+  input:
+    remaining:
+      name: Czujnik „Dni do wymiany końcówki”
+      selector:
+        entity:
+          filter:
+            - integration: oclean_ble
+              domain: sensor
+    phone:
+      name: Telefon z aplikacją Home Assistant
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    days:
+      name: Ile dni wcześniej przypomnieć
+      default: 7
+      selector:
+        number:
+          min: 0
+          max: 30
+          step: 1
+          mode: box
+    notify_at:
+      name: Godzina sprawdzania
+      default: "09:00:00"
+      selector:
+        time: {}
+variables:
+  remaining: !input remaining
+  days: !input days
+trigger:
+  - platform: time
+    at: !input notify_at
+condition:
+  - condition: template
+    value_template: >-
+      {% set value = states(remaining) %}
+      {% set since = state_attr(remaining, 'head_since') %}
+      {% set last = this.attributes.get('last_triggered') %}
+      {% set reset = state_attr(remaining, 'head_reset_ts') | int(0) %}
+      {{ is_number(value) and value | int <= days | int and since is not none
+         and (last is none or as_local(as_datetime(last)).date().isoformat() < since
+              or as_timestamp(last) < reset) }}
+action:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: Wymiana końcówki Oclean
+    message: >-
+      {% set left = states(remaining) | int(0) %}
+      {% if left > 0 %}Do wymiany końcówki pozostało {{ left }} dni.
+      {% else %}Nadszedł termin wymiany końcówki.{% endif %}
+      Po wymianie wybierz „Zarejestruj wymianę końcówki” w Home Assistant.
+mode: single

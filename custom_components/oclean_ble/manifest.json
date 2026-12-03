@@ -1,0 +1,17 @@
+{
+  "domain": "oclean_ble",
+  "name": "Oclean X Pro Elite (PL)",
+  "after_dependencies": ["recorder"],
+  "bluetooth": [
+    {"service_uuid": "8082caa8-41a6-4021-91c6-56f9b954cc18"},
+    {"local_name": "Oclean*"}
+  ],
+  "codeowners": ["@dominik810"],
+  "config_flow": true,
+  "dependencies": ["bluetooth"],
+  "documentation": "https://github.com/dominik810/ha-oclean-x-pro-elite-pl",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/dominik810/ha-oclean-x-pro-elite-pl/issues",
+  "requirements": [],
+  "version": "1.5.7.post1"
+}

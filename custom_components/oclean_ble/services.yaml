@@ -1,0 +1,76 @@
+poll:
+  name: Pobierz dane ze szczoteczki
+  description: Rozpoczyna odczyt przez Bluetooth.
+  fields:
+    entry_id:
+      name: Identyfikator wpisu integracji
+      description: Pozostaw puste, aby odczytać wszystkie skonfigurowane szczoteczki.
+      required: false
+      selector:
+        text:
+
+set_custom_scheme:
+  name: Wyślij program do szczoteczki
+  description: Zapisuje etapy bezpośrednio w wybranej szczoteczce przez Bluetooth.
+  fields:
+    entry_id:
+      name: Identyfikator wpisu integracji
+      description: Wpis urządzenia Oclean w Home Assistant.
+      required: true
+      selector:
+        text:
+    pnum:
+      name: Numer programu
+      description: Numer od 0 do 255. Wskazanie numeru programu fabrycznego może zastąpić jego etapy w urządzeniu.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    steps:
+      name: Etapy szczotkowania
+      description: Lista od 1 do 8 etapów z polami gear (1–41) i duration (1–255 sekund).
+      required: true
+      selector:
+        object:
+
+save_custom_program:
+  name: Zapisz własny program
+  description: Zapisuje program w Home Assistant. Aby wysłać go do szczoteczki, wybierz jego nazwę na liście programów.
+  fields:
+    name:
+      name: Nazwa programu
+      description: Nazwa widoczna na liście programów szczoteczki.
+      required: true
+      selector:
+        text:
+    steps:
+      name: Etapy szczotkowania
+      description: Podaj od 1 do 8 etapów. W każdym ustaw poziom pracy (gear, 1–41) i czas w sekundach (duration, 1–255).
+      required: true
+      selector:
+        object:
+    pnum:
+      name: Numer programu
+      description: Pozostaw puste, aby przydzielić numer od 230 do 255. Aby edytować program, podaj jego dotychczasowy numer.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+
+delete_custom_program:
+  name: Usuń własny program
+  description: Usuwa zapisany program z biblioteki Home Assistanta.
+  fields:
+    pnum:
+      name: Numer programu
+      description: Numer własnego programu od 120 do 255.
+      required: true
+      selector:
+        number:
+          min: 120
+          max: 255
+          mode: box

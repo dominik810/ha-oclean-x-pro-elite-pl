@@ -1,0 +1,55 @@
+blueprint:
+  name: Oclean – niski poziom baterii
+  description: >
+    Wyślij powiadomienie na telefon, gdy poziom baterii szczoteczki spadnie
+    poniżej wybranego progu. Kolejne odczyty poniżej progu nie ponawiają alertu.
+  domain: automation
+  input:
+    battery_sensor:
+      name: Bateria szczoteczki
+      selector:
+        entity:
+          filter:
+            - integration: oclean_ble
+              domain: sensor
+              device_class: battery
+    phone:
+      name: Telefon z aplikacją Home Assistant
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    threshold:
+      name: Próg powiadomienia
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: slider
+
+variables:
+  battery_sensor: !input battery_sensor
+
+trigger:
+  - platform: numeric_state
+    entity_id: !input battery_sensor
+    below: !input threshold
+
+action:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: Naładuj szczoteczkę Oclean
+    message: >-
+      {% set level = trigger.to_state.state if trigger is defined and trigger.to_state is defined
+         and trigger.to_state is not none else states(battery_sensor) %}
+      {% if is_number(level) %}
+        Poziom baterii szczoteczki wynosi {{ level }}%.
+      {% else %}
+        Brak aktualnego odczytu baterii szczoteczki.
+      {% endif %}
+
+mode: single
