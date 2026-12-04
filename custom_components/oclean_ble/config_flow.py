@@ -39,7 +39,7 @@ _MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
 
 def _poll_interval_error(poll_interval: int) -> str | None:
     """Return an error key if poll_interval is invalid, else None."""
-    if 0 < poll_interval < MIN_POLL_INTERVAL:
+    if poll_interval != POLL_INTERVAL_MANUAL and not MIN_POLL_INTERVAL <= poll_interval <= 86400:
         return "invalid_poll_interval"
     return None
 

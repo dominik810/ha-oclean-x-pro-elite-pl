@@ -524,6 +524,10 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
         self._mac = mac_address
         self._device_name = device_name
         self.history = SessionHistory()
+        self.poll_interval_seconds = update_interval
+        self.poll_counts = {"attempts": 0, "received": 0, "empty": 0, "failed": 0, "skipped": 0}
+        self.last_poll_error: str | None = None
+        self.last_elapsed_seconds: float | None = None
         self.min_session_seconds = min_session_seconds
         self.last_attempt: int | None = None
         self.sync_result = "waiting"
@@ -594,11 +598,20 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
     # DataUpdateCoordinator interface
     # ------------------------------------------------------------------
 
+    async def async_restore_cache(self) -> None:
+        """Make stored readings available in manual mode without opening BLE."""
+        await self._load_store()
+        if self._last_raw or self.history.records:
+            self.async_set_updated_data(OcleanDeviceData.from_dict(self._last_raw))
+
     async def _async_update_data(self) -> OcleanDeviceData:
         """Fetch the latest data from the device."""
         # Load persisted session timestamp on first poll
         if not self._store_loaded:
             await self._load_store()
+            last_read = self._last_raw.get(DATA_LAST_POLL) or 0
+            if not self._force_poll_once and 0 < time.time() - last_read < self.poll_interval_seconds:
+                return OcleanDeviceData.from_dict(self._last_raw)
 
         # Smart polling: skip BLE connection when outside a configured time window
         # or while the post-brush cooldown is active.
@@ -607,6 +620,7 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
         # regardless of configured windows.
         skip_reason = None if self._force_poll_once else self._poll_skip_reason()
         if skip_reason and self._last_raw:
+            self.poll_counts["skipped"] += 1
             self._log.debug("poll skipped: %s", skip_reason)
             return OcleanDeviceData.from_dict(self._last_raw)
         if skip_reason:
@@ -615,9 +629,14 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
                 skip_reason,
             )
 
+        started = time.monotonic()
+        self.poll_counts["attempts"] += 1
         try:
             async with self._ble_lock:
                 raw = await self._poll_device()
+            if self.sync_result in ("received", "empty"):
+                self.poll_counts[self.sync_result] += 1
+            self.last_poll_error = None
             return OcleanDeviceData.from_dict(raw)
         except asyncio.CancelledError as err:
             # The ESPHome BLE-proxy connect path leaks a *spurious* CancelledError
@@ -634,6 +653,8 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
                 raise
             self._log.debug("poll cancelled by BLE proxy (device likely asleep): %s", err)
             self.sync_result = "failed"
+            self.poll_counts["failed"] += 1
+            self.last_poll_error = "CancelledError"
             self.last_poll_successful = False
             if self._last_raw:
                 return OcleanDeviceData.from_dict(self._last_raw)
@@ -649,11 +670,15 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
                 traceback.format_exc(),
             )
             self.sync_result = "failed"
+            self.poll_counts["failed"] += 1
+            self.last_poll_error = type(err).__name__
             self.last_poll_successful = False
             if self._last_raw:
                 # Return stale data; sensors will remain available with old values
                 return OcleanDeviceData.from_dict(self._last_raw)
             raise UpdateFailed(f"Oclean device not reachable: {err}") from err
+        finally:
+            self.last_elapsed_seconds = round(time.monotonic() - started, 1)
 
     # ------------------------------------------------------------------
     # Public API for button entities
@@ -1059,7 +1084,7 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
             return f"post-brush cooldown active ({remaining_h:.1f} h remaining)"
 
         if self._poll_windows:
-            now_t = datetime.datetime.now().time()
+            now_t = ha_now().time()
             if not any(_in_window(s, e, now_t) for s, e in self._poll_windows):
                 windows_str = ", ".join(f"{s.strftime('%H:%M')}-{e.strftime('%H:%M')}" for s, e in self._poll_windows)
                 return f"outside poll windows ({windows_str})"
@@ -1101,6 +1126,7 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
         stored = await self._store.async_load()
         if stored:
             self.history.restore(stored)
+            self._cooldown_until = min(stored.get("cooldown_until", 0), time.time() + self._post_brush_cooldown_s)
             self.last_attempt = stored.get("last_attempt")
             last_session = stored.get("last_session", {})
             if last_session and not _is_plausible_session_ts(last_session.get(DATA_LAST_BRUSH_TIME)):
@@ -1193,6 +1219,8 @@ class OcleanCoordinator(DataUpdateCoordinator[OcleanDeviceData]):
                 "sessions": list(self.history.records.values()),
                 "pending_hours": sorted(self.history.pending_hours),
                 "archived_before": self.history.archived_before,
+                "archived_durations": dict(self.history.archived_durations),
+                "cooldown_until": self._cooldown_until,
                 "last_session_ts": self._last_session_ts,
                 "area_remind": self._area_remind,
                 "over_pressure": self._over_pressure,

@@ -192,6 +192,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # the poll service and all entities always exist, even when the device is
     # sleeping on HA startup.  Entities will show as unavailable until the first
     # successful poll.
+    if poll_interval == 0:
+        await coordinator.async_restore_cache()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 
     # Global, cross-device custom-programme store (one per HA, shared by all
@@ -324,11 +326,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # returns immediately; entities stay unavailable until the poll succeeds
     # (on the configured interval or via a manual service call).  The task is
     # cancelled automatically on unload.
-    entry.async_create_background_task(
-        hass,
-        coordinator.async_refresh(),
-        name=f"{DOMAIN}_initial_refresh_{entry.entry_id}",
-    )
+    if poll_interval > 0:
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            name=f"{DOMAIN}_initial_refresh_{entry.entry_id}",
+        )
 
     return True
 

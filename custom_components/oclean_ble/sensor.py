@@ -244,6 +244,7 @@ async def async_setup_entry(
     entities.append(OcleanPowerDistributionSensor(coordinator, mac, device_name))
     for sensor_type, key in (
         (OcleanDaySummary, "daily_washes"),
+        (OcleanWashTotal, "wash_total"),
         (OcleanHeadRemaining, "head_remaining"),
         (OcleanCompletion, "completion"),
         (OcleanSyncResult, "sync_result"),
@@ -618,6 +619,23 @@ class OcleanDaySummary(OcleanCalendarSensor):
         }
 
 
+class OcleanWashTotal(OcleanCalendarSensor):
+    _attr_translation_key = "wash_total"
+    _attr_icon = "mdi:counter"
+
+    @property
+    def native_value(self):
+        c = self.coordinator
+        return c.history.frequency(ha_now(), c.min_session_seconds)["total"]
+
+    @property
+    def extra_state_attributes(self):
+        c = self.coordinator
+        result = c.history.frequency(ha_now(), c.min_session_seconds)
+        result.pop("total")
+        return result
+
+
 class OcleanHeadRemaining(OcleanCalendarSensor):
     _attr_translation_key = "head_remaining"
     _attr_icon = "mdi:toothbrush"
@@ -671,7 +689,12 @@ class OcleanSyncResult(OcleanEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         attempt = self.coordinator.last_attempt
-        return {"last_attempt": datetime.fromtimestamp(attempt, UTC).isoformat() if attempt else None}
+        return {
+            "last_attempt": datetime.fromtimestamp(attempt, UTC).isoformat() if attempt else None,
+            **self.coordinator.poll_counts,
+            "last_error_type": self.coordinator.last_poll_error,
+            "elapsed_seconds": self.coordinator.last_elapsed_seconds,
+        }
 
 
 class OcleanMacSensor(OcleanEntity, SensorEntity):

@@ -56,6 +56,7 @@
       }
     },
     "select": {
+      "poll_schedule": {"name": "Polling schedule"},
       "brush_scheme": {
         "name": "Brush Scheme"
       }
@@ -71,6 +72,7 @@
       }
     },
     "sensor": {
+      "wash_total": {"name": "Recorded washes"},
       "battery": {
         "name": "Battery"
       },

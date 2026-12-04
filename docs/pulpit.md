@@ -1,11 +1,11 @@
 # Pulpit Oclean X Pro Elite
 
-Pulpit współpracuje z integracją Oclean X Pro Elite PL 1.5.7.post1. Jest osobną kartą Home Assistanta. Cała grafika, kod i polskie nazwy programów znajdują się w paczce.
+Pulpit współpracuje z integracją Oclean X Pro Elite PL 1.5.7.post2. Jest osobną kartą Home Assistanta. Cała grafika, kod i polskie nazwy programów znajdują się w paczce.
 
 ## Instalacja
 
 1. Rozpakuj ZIP. Skopiuj **cały folder** `www/oclean-studio` do katalogu konfiguracji Home Assistanta. Ostateczna ścieżka do pliku karty to `/config/www/oclean-studio/oclean.js`. Jeśli katalog `www` pojawił się dopiero teraz, uruchom ponownie HA.
-2. W profilu użytkownika włącz **Tryb zaawansowany**, jeśli menu zasobów jest ukryte. Jako administrator przejdź do **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**. Wpisz `/local/oclean-studio/oclean.js?v=1` i wybierz **Moduł JavaScript**. Odśwież stronę. W aplikacji mobilnej ponownie otwórz pulpit.
+2. W profilu użytkownika włącz **Tryb zaawansowany**, jeśli menu zasobów jest ukryte. Jako administrator przejdź do **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**. Wpisz `/local/oclean-studio/oclean.js?v=2` i wybierz **Moduł JavaScript**. Odśwież stronę. W aplikacji mobilnej ponownie otwórz pulpit.
 3. W **Ustawienia → Pulpity** dodaj nowy pusty pulpit o nazwie **Szczoteczka** i włącz pokazywanie go na pasku bocznym. Jeśli poprzedni pulpit o tej nazwie jest już skonfigurowany, możesz utworzyć nowy pod nazwą **Oclean**.
 4. Otwórz nowy pulpit, wybierz **Edytuj pulpit → ⋮ → Edytor surowej konfiguracji** i wklej całą zawartość `dashboard.yaml`. Zapisz.
 

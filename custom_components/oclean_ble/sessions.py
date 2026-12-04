@@ -1,7 +1,8 @@
 """Verified Elite D session data, keyed by the start time reported by the brush."""
 
 import time
-from datetime import datetime
+from collections import Counter
+from datetime import datetime, timedelta
 from typing import Any
 
 from .const import (
@@ -79,6 +80,9 @@ class SessionHistory:
         self.records: dict[int, dict] = {}
         self.pending_hours: set[int] = set()
         self.archived_before = 0
+        # Only duration frequencies survive pruning. They can be recounted if
+        # the minimum wash duration changes, without storing personal timestamps.
+        self.archived_durations: Counter[int] = Counter()
 
     def restore(self, stored: dict) -> None:
         self.records = {}
@@ -90,6 +94,10 @@ class SessionHistory:
         known_hours = {ts // 3600 for ts in self.records}
         self.pending_hours = known_hours.intersection(stored.get("pending_hours", []))
         self.archived_before = stored.get("archived_before", 0)
+        self.archived_durations = Counter({
+            int(duration): count for duration, count in stored.get("archived_durations", {}).items()
+            if str(duration).isdigit() and isinstance(count, int) and count > 0
+        })
 
     def update(self, sessions: list[dict]) -> None:
         for record in sessions:
@@ -112,9 +120,32 @@ class SessionHistory:
         keep_hours = self.pending_hours | {last // 3600}
         removed = [ts for ts in self.records if ts < cutoff and ts // 3600 not in keep_hours]
         for ts in removed:
-            del self.records[ts]
+            duration = self.records.pop(ts).get(DURATION)
+            if duration:
+                self.archived_durations[duration] += 1
         if removed:
             self.archived_before = max(self.archived_before, cutoff)
+
+    def frequency(self, now: datetime, minimum: int) -> dict:
+        """Count distinct qualified sessions using HA's local calendar dates."""
+        today = now.date()
+        end = now.timestamp()
+        start = (now - timedelta(days=29)).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        total = sum(n for duration, n in self.archived_durations.items() if duration >= minimum)
+        days: Counter = Counter()
+        for ts, record in self.records.items():
+            if ts > end or (record.get(DURATION) or 0) < minimum:
+                continue
+            total += 1
+            if ts >= start:
+                days[datetime.fromtimestamp(ts, now.tzinfo).date()] += 1
+        week = {day.isoformat(): days[day] for day in (today - timedelta(days=i) for i in range(6, -1, -1))}
+        return {
+            "total": total, "days": week,
+            "count_7d": sum(week.values()), "active_7d": sum(bool(n) for n in week.values()),
+            "count_30d": sum(days.values()), "active_30d": len(days),
+            "minimum_seconds": minimum,
+        }
 
     def summary(self, now: datetime, minimum: int) -> dict:
         midnight = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()

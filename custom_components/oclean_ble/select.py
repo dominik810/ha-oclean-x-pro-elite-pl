@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import (
     CONF_DEVICE_NAME,
     CONF_MAC_ADDRESS,
+    CONF_POLL_INTERVAL,
     DOMAIN,
     OCLEANY3M_SCHEMES,
     SCHEMES_BY_MODEL,
@@ -54,7 +55,48 @@ async def async_setup_entry(
     coordinator: OcleanCoordinator = hass.data[DOMAIN][entry.entry_id]
     mac = entry.data[CONF_MAC_ADDRESS]
     device_name = entry.data.get(CONF_DEVICE_NAME, "Oclean")
-    async_add_entities([OcleanSchemeSelect(coordinator, mac, device_name)])
+    async_add_entities([
+        OcleanSchemeSelect(coordinator, mac, device_name),
+        OcleanPollSchedule(coordinator, mac, device_name, entry),
+    ])
+
+
+class OcleanPollSchedule(OcleanEntity, SelectEntity):
+    """Edit the same HA option as the advanced config flow, even offline."""
+
+    _attr_translation_key = "poll_schedule"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:timer-cog-outline"
+
+    def __init__(self, coordinator, mac, device_name, entry):
+        super().__init__(coordinator, mac, device_name, "poll_schedule")
+        self._entry = entry
+        seconds = coordinator.poll_interval_seconds
+        self._choices = {
+            "Tylko ręcznie": 0, "Co 5 min": 300, "Co 15 min": 900, "Co 30 min": 1800,
+            "Co godzinę": 3600, "Co 3 godziny": 10800, "Co 6 godzin": 21600,
+        }
+        if seconds not in self._choices.values():
+            self._choices[f"Co {seconds} s"] = seconds
+
+    @property
+    def available(self):
+        return True
+
+    @property
+    def options(self):
+        return list(self._choices)
+
+    @property
+    def current_option(self):
+        return next(name for name, seconds in self._choices.items() if seconds == self.coordinator.poll_interval_seconds)
+
+    async def async_select_option(self, option: str) -> None:
+        seconds = self._choices[option]
+        if seconds != self.coordinator.poll_interval_seconds:
+            self.hass.config_entries.async_update_entry(
+                self._entry, options={**self._entry.options, CONF_POLL_INTERVAL: seconds}
+            )
 
 
 class OcleanSchemeSelect(OcleanEntity, SelectEntity):

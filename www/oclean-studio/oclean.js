@@ -37,7 +37,7 @@ class OcleanStudio extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode:"open"});
-    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${new URL("styl.css",root)}"><main></main>`;
+    this.shadowRoot.innerHTML = `<link rel="stylesheet" href="${new URL("styl.css?v=2",root)}"><main></main>`;
     this.main = this.shadowRoot.querySelector("main");
     this.tab = "today";
     this.map = {};
@@ -141,8 +141,26 @@ class OcleanStudio extends HTMLElement {
       ${this.line("Program",program?titleFor(program):valid(w.last_brush_pnum)?`Program ${w.last_brush_pnum}`:"—")}
       ${this.line("Czas zaplanowany",seconds(w.last_brush_duration_scheduled))}
       ${this.line("Ostatnie uruchomienie",this.date(a.last_run),"last_brush_time")}
-      </section></div>${this.zones(w.last_brush_areas)}
+      </section></div>${this.historyCard()}${this.zones(w.last_brush_areas)}
       <div class="foot"><span>${icon("bluetooth")} ${esc(this.display("sync_result"))}</span>${this.action("poll_now","refresh","Odśwież")}</div>`;
+  }
+  historyCard() {
+    const state = this.state("wash_total");
+    if (!state || !valid(state.state)) return '<section class="box"><h2>Historia myć</h2><p class="note">Oczekiwanie na licznik historii z integracji.</p></section>';
+    const a = state.attributes;
+    const days = Object.entries(a.days || {});
+    const max = Math.max(1, ...days.map(([,count]) => Number(count)));
+    const weekday = new Intl.DateTimeFormat("pl-PL", {weekday:"short", timeZone:"UTC"});
+    const bars = days.map(([date,count]) => {
+      const day = weekday.format(new Date(date + "T12:00:00Z"));
+      return `<div aria-label="${esc(date)} · ${esc(count)}"><b>${show(count)}</b><i style="height:${Math.round(32*Number(count)/max)}px"></i><small>${esc(day)}</small></div>`;
+    }).join("");
+    return `<section class="box"><div class="section-head"><h2>Historia myć</h2><span>Ostatnie 7 dni</span></div>
+      <div class="wash-week">${bars}</div>
+      ${this.line("Mycia · 7 dni", `${a.count_7d} · dni z myciem: ${a.active_7d}/7`)}
+      ${this.line("Mycia · 30 dni", `${a.count_30d} · dni z myciem: ${a.active_30d}/30`)}
+      ${this.line("Łącznie w historii HA", state.state, "wash_total")}
+      <p class="note">Zliczane od ${show(a.minimum_seconds)} s. Dzień bez zapisanego mycia ma wartość 0.</p></section>`;
   }
   metric(label,v,unit,ic) {
     return `<div class="metric"><div>${icon(ic)} ${label}</div><strong>${show(v)}<small>${valid(v)?unit:""}</small></strong></div>`;
@@ -186,8 +204,10 @@ class OcleanStudio extends HTMLElement {
       ${this.line("Okres użytkowania",this.display("brush_head_max_days"),"brush_head_max_days")}
       ${this.action("reset_brush_head","toothbrush","Zarejestruj wymianę")}</section></div>
       <section class="box"><h2>Bluetooth i synchronizacja</h2>${this.line("Ostatni odbiór danych",this.date(this.val("last_poll")),"last_poll")}
+      ${this.line("Częstotliwość odczytu ›",this.display("poll_schedule"),"poll_schedule")}
       ${this.line("Ostatnia próba",this.date(this.state("sync_result")?.attributes.last_attempt))}
       ${this.line("Wynik",this.display("sync_result"),"sync_result")}
+      ${this.state("sync_result")?.attributes.attempts !== undefined ? this.line("Próby / błędy od uruchomienia", `${this.state("sync_result").attributes.attempts} / ${this.state("sync_result").attributes.failed}`, "sync_result") : ""}
       <div class="actions">${this.action("poll_now","refresh","Pobierz dane")}${this.action("sync_time","clock-sync-outline","Synchronizuj zegar")}</div></section>
       <a class="device-link" href="/config/devices/device/${encodeURIComponent(this.device)}">${icon("devices")} Urządzenie i powiązane automatyzacje ›</a>
       ${this.editor?this.library():""}`;
